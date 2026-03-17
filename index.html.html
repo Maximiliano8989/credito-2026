@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crédito SOP 2026</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #1a1f2e;
+    --surface: #232b3e;
+    --surface2: #2a3450;
+    --border: #354766;
+    --accent: #00d4ff;
+    --accent2: #9b7eff;
+    --gold: #f0b429;
+    --green: #06d6a0;
+    --red: #ef233c;
+    --text: #eef2f8;
+    --muted: #8899b4;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: var(--bg); color: var(--text); font-family: 'Syne', sans-serif; min-height: 100vh; }
+  /* ── HEADER ── */
+  .header { background: var(--surface); border-bottom: 1px solid var(--border); padding: 18px 28px; display: flex; align-items: center; justify-content: space-between; }
+  .header-title { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; }
+  .header-title span { color: var(--accent); }
+  .header-meta { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; }
+  /* ── TABS ── */
+  .tabs { display: flex; gap: 6px; padding: 18px 28px 0; }
+  .tab-btn { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 8px 18px; border-radius: 8px 8px 0 0; font-family: 'Syne', sans-serif; font-size: 13px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .tab-btn.active { background: var(--surface2); color: var(--text); border-bottom-color: var(--surface2); }
+  .tab-btn:hover:not(.active) { color: var(--text); }
+  /* ── SEARCH BAR ── */
+  .search-bar { background: var(--surface2); border-top: 1px solid var(--border); padding: 14px 28px; display: flex; gap: 12px; align-items: center; }
+  .search-input { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 10px 16px; border-radius: 8px; font-family: 'Syne', sans-serif; font-size: 13px; outline: none; }
+  .search-input:focus { border-color: var(--accent); }
+  .search-input::placeholder { color: var(--muted); }
+  .result-count { font-size: 11px; color: var(--muted); font-family: 'DM Mono', monospace; white-space: nowrap; }
+  /* ── MAIN ── */
+  .main { padding: 20px 28px; max-width: 1200px; }
+  /* ── CARDS ── */
+  .obra-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 14px; animation: fadeIn 0.3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(6px) } to { opacity:1; transform:none } }
+  .obra-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+  .obra-title-block { flex: 1; }
+  .obra-meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 6px; align-items: center; }
+  .bapin-id { font-family: 'DM Mono', monospace; font-size: 11px; background: rgba(0,212,255,0.12); color: var(--accent); padding: 3px 9px; border-radius: 20px; }
+  .obra-codes { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+  .obra-name { font-size: 14px; font-weight: 600; line-height: 1.4; margin-bottom: 10px; }
+  .obra-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  .badge { font-size: 10px; padding: 3px 9px; border-radius: 20px; font-weight: 500; white-space: nowrap; font-family: 'DM Mono', monospace; }
+  .badge-loc { background: rgba(0,212,255,0.1); color: var(--accent); }
+  .badge-prog { background: rgba(155,126,255,0.1); color: var(--accent2); }
+  .badge-fuente { background: rgba(240,180,41,0.1); color: var(--gold); }
+  .badge-func { background: rgba(6,214,160,0.1); color: var(--green); }
+  /* ── KPI ── */
+  .kpi-row { display: flex; flex-wrap: nowrap; gap: 6px; margin-top: 14px; overflow-x: auto; }
+  .kpi-box { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; min-width: 0; flex: 1; overflow: hidden; }
+  .kpi-label { font-size: 9px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kpi-value { font-family: 'DM Mono', monospace; font-size: 11px; font-weight: 500; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+  .kpi-value.positive { color: var(--green); }
+  .kpi-value.negative { color: var(--red); }
+  .kpi-value.gold { color: var(--gold); }
+  .kpi-value.accent { color: var(--accent); }
+  /* ── PROGRESS ── */
+  .progress-bar { margin-top: 12px; }
+  .progress-track { background: var(--border); border-radius: 4px; height: 6px; overflow: hidden; }
+  .progress-fill { height: 100%; border-radius: 4px; background: linear-gradient(90deg, var(--accent), var(--accent2)); transition: width 0.6s ease; }
+  .progress-label { font-size: 10px; color: var(--muted); margin-top: 4px; font-family: 'DM Mono', monospace; }
+  /* ── TABLES ── */
+  .detalle-table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 11px; }
+  .detalle-table th { text-align: left; padding: 6px 8px; white-space: nowrap; color: var(--muted); font-size: 10px; text-transform: uppercase; letter-spacing: 0.05em; border-bottom: 1px solid var(--border); font-weight: 600; }
+  .detalle-table td { padding: 6px 8px; border-bottom: 1px solid rgba(53,71,102,0.5); vertical-align: middle; font-size: 11px; }
+  .detalle-table tr:last-child td { border-bottom: none; }
+  .num { text-align: right; font-family: 'DM Mono', monospace; white-space: nowrap; font-size: 11px; }
+  /* ── PROG CARD ── */
+  .prog-card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 14px; animation: fadeIn 0.3s ease; }
+  .prog-title { font-size: 16px; font-weight: 700; margin-bottom: 4px; }
+  .prog-subtitle { font-size: 13px; color: var(--accent2); font-weight: 600; margin-bottom: 12px; }
+  .prog-details { display: none; margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--border); animation: fadeIn 0.25s ease; }
+  .toggle-btn { background: var(--surface2); border: 1px solid var(--border); color: var(--muted); padding: 5px 12px; border-radius: 6px; font-size: 11px; cursor: pointer; font-family: 'Syne', sans-serif; transition: all 0.2s; }
+  .toggle-btn:hover, .toggle-btn.active { color: var(--text); border-color: var(--accent2); }
+  .section-title { font-size: 11px; font-weight: 700; color: var(--accent2); text-transform: uppercase; letter-spacing: 0.08em; margin: 16px 0 8px; }
+  /* ── CAMBIOS ── */
+  .cambios-filter { display: flex; gap: 8px; margin-bottom: 16px; }
+  /* ── EMPTY ── */
+  .empty-state { text-align: center; padding: 60px 20px; color: var(--muted); }
+  .empty-state .icon { font-size: 40px; margin-bottom: 12px; }
+  .empty-state h3 { font-size: 18px; margin-bottom: 8px; color: var(--text); }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-title">Crédito <span>SOP</span> 2026</div>
+  <div class="header-meta" id="updateTime">Cargando datos...</div>
+</div>
+
+<div class="tabs">
+  <button class="tab-btn active" id="tab-obras" onclick="switchTab('obras')">🏗 Obras</button>
+  <button class="tab-btn" id="tab-programas" onclick="switchTab('programas')">📋 Programas</button>
+  <button class="tab-btn" id="tab-cambios" onclick="switchTab('cambios')">🔄 Cambios</button>
+</div>
+
+<div class="search-bar">
+  <input class="search-input" id="searchInput" placeholder="Buscar por BAPIN, nombre de obra, ubicación..." oninput="doSearch(this.value)">
+  <span class="result-count" id="resultCount"></span>
+</div>
+
+<div class="main" id="mainContent"></div>
+
+<script>
+const CSV_URL          = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTnnnHXrBlB7QkK9_vZ2GPOONU0m8a2ohnb3rtAUW0ilxazCb-69iwnrF5ZHm_Yw/pub?gid=1894246081&single=true&output=csv";
+const CSV_URL_ANTERIOR = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTnnnHXrBlB7QkK9_vZ2GPOONU0m8a2ohnb3rtAUW0ilxazCb-69iwnrF5ZHm_Yw/pub?gid=1311057456&single=true&output=csv";
+const CSV_URL_PROGRAMADO = "https://docs.google.com/spreadsheets/d/e/2PACX-1vSTnnnHXrBlB7QkK9_vZ2GPOONU0m8a2ohnb3rtAUW0ilxazCb-69iwnrF5ZHm_Yw/pub?gid=852413201&single=true&output=csv";
+const CSV_URL_DEVENGADO  = "https://docs.google.com/spreadsheets/d/e/2PACX-1vRSbplDA9HPL9TUA6uQsRBq0rbonbI5wxf_Ihq90QiCvtzWrbo2oUrFwZ7ih3ysqg/pub?gid=115514226&single=true&output=csv";
+
+let OBRAS          = [{"BAPIN": "127673", "BAPIN Desc.": "Refuncionalización y Restauración del Hotel N°1 de la Unidad Turística del Complejo Embalse - Ciudad de Embalse, Provincia de Córdoba", "Obra Desc.": "Refuncionalización y Restauración del Hotel N°1 de la Unidad Turística del Complejo Embalse - Ciudad de Embalse, Provincia de Córdoba", "Ubicación Geográfica Desc.": "Provincia de Córdoba", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Refuncionalización y Restauración del Hotel N°1 de la Unidad Turística del Complejo Embalse - Ciudad de Embalse, Provincia de Córdoba", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Comercio, Turismo y Otros Servicios", "Pg": "49", "Sp": "3", "Py": "88", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 447000000.0, "Crédito Vigente": 447000000.0, "Crédito Potencial": -447000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -447000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 447000000.0, "Crédito Vigente": 447000000.0, "Crédito Potencial": -447000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -447000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138120", "BAPIN Desc.": "Pavimentación urbana - Rada Tilly - CHUBUT", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia del Chubut", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Desarrollo de Infraestructura Municipal - Etapa I (CAF N° 11553)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "27", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 199000000.0, "Crédito Vigente": 199000000.0, "Crédito Potencial": -199000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -199000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 1500000000.0, "Crédito Vigente": 1500000000.0, "Crédito Potencial": -1500000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1500000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1699000000.0, "Crédito Vigente": 1699000000.0, "Crédito Potencial": -1699000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1699000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138119", "BAPIN Desc.": "Pavimentación urbana - Avda. Edison y Avda Arribalzaga - Resistencia - CHACO", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia del Chaco", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Desarrollo de Infraestructura Municipal - Etapa I (CAF N° 11553)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "27", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 20000000.0, "Crédito Vigente": 20000000.0, "Crédito Potencial": -20000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -20000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 249963095.0, "Crédito Vigente": 249963095.0, "Crédito Potencial": -249963095.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -249963095.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 269963095.0, "Crédito Vigente": 269963095.0, "Crédito Potencial": -269963095.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -269963095.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138118", "BAPIN Desc.": "Pavimentación urbana en Barranqueras – Avda. 9 de Julio Y Avda. Arribalzaga - CHACO", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia del Chaco", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Desarrollo de Infraestructura Municipal - Etapa I (CAF N° 11553)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "27", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 129000000.0, "Crédito Vigente": 129000000.0, "Crédito Potencial": -129000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -129000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 1074946987.0, "Crédito Vigente": 1074946987.0, "Crédito Potencial": -1074946987.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1074946987.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1203946987.0, "Crédito Vigente": 1203946987.0, "Crédito Potencial": -1203946987.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1203946987.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "128853", "BAPIN Desc.": "Mejoramiento del Espacio Público Ushuaia - Ushuaia - TIERRA DEL FUEGO", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Tierra del Fuego, Antártida e Islas del Atlántico Sur", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Desarrollo de Infraestructura Municipal - Etapa I (CAF N° 11553)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "27", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 2700000000.0, "Crédito Vigente": 2183373024.0, "Crédito Potencial": -2183373024.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2183373024.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 299000000.0, "Crédito Vigente": 299000000.0, "Crédito Potencial": -299000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -299000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 2999000000.0, "Crédito Vigente": 2482373024.0, "Crédito Potencial": -2482373024.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2482373024.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140390", "BAPIN Desc.": "Programa MAS, Etapa III - Construcción y Rehabilitación de Corredores Urbanos en el Gran Buenos Aires - Zona 5", "Obra Desc.": "Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Zona 5 (Programa MAS, Etapa III)", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires (Programa MAS, Etapa III)", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "63", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6000000000.0, "Crédito Vigente": 12200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6000000000.0, "Crédito Vigente": 12200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "129239", "BAPIN Desc.": "Construcción de Aulas Kinesiologia,Facultad de Salud / Carrera Kinesiologia, Universidad Nacional de Entre Ríos, en la localidad de Villaguay, Provincia de Entre Ríos", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Entre Ríos", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 140000000.0, "Crédito Vigente": 140000000.0, "Crédito Potencial": -140000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -140000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 90000000.0, "Crédito Vigente": 90000000.0, "Crédito Potencial": -90000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -90000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 230000000.0, "Crédito Vigente": 230000000.0, "Crédito Potencial": -230000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -230000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "123309", "BAPIN Desc.": "Construcción Módulos de Aulas de Uso Común, Universidad Nacional de Villa María, en la localidad de Villa María, Provincia de Córdoba", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Córdoba", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Apoyo para el Desarrollo de la Infraestructura Universitaria II - Etapa B (CAF N° 8945)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "5", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 1000000.0, "Crédito Vigente": 1000000.0, "Crédito Potencial": -1000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 1000000.0, "Crédito Vigente": 1000000.0, "Crédito Potencial": -1000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 2000000.0, "Crédito Vigente": 2000000.0, "Crédito Potencial": -2000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "143330", "BAPIN Desc.": "Ampliación Aulas en Ala 63 - Edificio Central- Facultad de Trabajo Social-Universidad Nacional de La Plata", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 383000000.0, "Crédito Vigente": 383000000.0, "Crédito Potencial": -383000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -383000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 200000000.0, "Crédito Vigente": 200000000.0, "Crédito Potencial": -200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -200000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 583000000.0, "Crédito Vigente": 583000000.0, "Crédito Potencial": -583000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -583000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "123307", "BAPIN Desc.": "Construcción Centro de Salud para la Unidad Académica Campus Villa María - Secretaría de Bienestar, Universidad Nacional de Villa María, en la localidad de Villa María, Provincia de Córdoba", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Córdoba", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Apoyo para el Desarrollo de la Infraestructura Universitaria II - Etapa B (CAF N° 8945)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "5", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 1000000.0, "Crédito Vigente": 1000000.0, "Crédito Potencial": -1000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 3000000.0, "Crédito Vigente": 3000000.0, "Crédito Potencial": -3000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -3000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 4000000.0, "Crédito Vigente": 4000000.0, "Crédito Potencial": -4000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -4000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "131686", "BAPIN Desc.": "Restauración y puesta en valor del Palacio Haedo, C.A.B.A.", "Obra Desc.": "Restauración y Refuncionalización del Palacio Haedo", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Restauración y Refuncionalización del Palacio Haedo", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "49", "Sp": "3", "Py": "25", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 250000000.0, "Crédito Vigente": 250000000.0, "Crédito Potencial": -250000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -250000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 250000000.0, "Crédito Vigente": 250000000.0, "Crédito Potencial": -250000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -250000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "102289", "BAPIN Desc.": "Refuncionalización y Restauración del Hotel N°4 de la Unidad Turística del Complejo Chapadmalal - Municipio General Pueyrredón, Provincia de Buenos Aires", "Obra Desc.": "Refuncionalización y Restauración del Hotel N°4 de la Unidad Turística del Complejo Chapadmalal, Municipio General Pueyrredón, Provincia de Buenos Aires", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Refuncionalización y Restauración del Hotel N°4 de la Unidad Turística del Complejo Chapadmalal, Municipio General Pueyrredón, Provincia de Buenos Aires", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Comercio, Turismo y Otros Servicios", "Pg": "49", "Sp": "3", "Py": "78", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 19670153.0, "Crédito Vigente": 19670153.0, "Crédito Potencial": -19670153.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -19670153.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 19670153.0, "Crédito Vigente": 19670153.0, "Crédito Potencial": -19670153.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -19670153.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138170", "BAPIN Desc.": "Construcción de Edifcio Escuela Secundaria Tecnica, Unidad Académica Escuela Pre Universitaria, para la Universidad Nacional de Avellaneda, en la localidad de Avellaneda, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 422700000.0, "Crédito Vigente": 422700000.0, "Crédito Potencial": -422700000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -422700000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 700000000.0, "Crédito Vigente": 700000000.0, "Crédito Potencial": -700000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -700000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1122700000.0, "Crédito Vigente": 1122700000.0, "Crédito Potencial": -1122700000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1122700000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "130937", "BAPIN Desc.": "Construcción de Torre de Ingenierías, Unidad Académica Campus Miguelete, para la Universidad Nacional de General San Martín, en la localidad de General San Martín, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 400000000.0, "Crédito Vigente": 400000000.0, "Crédito Potencial": -400000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -400000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 700000000.0, "Crédito Vigente": 700000000.0, "Crédito Potencial": -700000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -700000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1100000000.0, "Crédito Vigente": 1100000000.0, "Crédito Potencial": -1100000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1100000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138925", "BAPIN Desc.": "CONSTRUCCIÓN - Nuevo Edificio Tecnología Médica ANMAT - (COMUNA 4) CABA", "Obra Desc.": "Refuncionalización y Puesta en Valor Sede Riobamba ANMAT", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Refuncionalización y Puesta en Valor Sede Riobamba ANMAT", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Salud", "Pg": "49", "Sp": "3", "Py": "38", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 2500000.0, "Crédito Vigente": 2500000.0, "Crédito Potencial": -2500000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2500000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 2500000.0, "Crédito Vigente": 2500000.0, "Crédito Potencial": -2500000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2500000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "145398", "BAPIN Desc.": "Construcción de aulas taller barrio Libertad- Merlo - Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Apoyo a la Infraestructura Comunitaria en Barrios Populares en la Emergencia (FONPLATA ARG 56/2021)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "28", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 17715805.0, "Crédito Vigente": 17715805.0, "Crédito Potencial": -17715805.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -17715805.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 17715805.0, "Crédito Vigente": 17715805.0, "Crédito Potencial": -17715805.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -17715805.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "136431", "BAPIN Desc.": "Reforma y mejoras, Impermeabilización y Tratamiento de Fachadas - Hospital de Pediatría Prof. Dr. Juan P. Garrahan , CABA", "Obra Desc.": "Impermeabilización y Tratamiento de Fachadas del Hospital de Pediatría Prof. Dr. Juan P. Garrahan - CABA", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de Infraestructura del Cuidado y Sanitaria", "Proyecto Desc.": "Impermeabilización y Tratamiento de Fachadas del Hospital de Pediatría Prof. Dr. Juan P. Garrahan - CABA", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Salud", "Pg": "72", "Sp": "2", "Py": "62", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 117781752.0, "Crédito Vigente": 117781752.0, "Crédito Potencial": -117781752.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -117781752.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 117781752.0, "Crédito Vigente": 117781752.0, "Crédito Potencial": -117781752.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -117781752.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138797", "BAPIN Desc.": "Instituto Malbrán. Puesta en valor del espacio público del predio ANLIS / B° Barracas (Comuna 4) CABA", "Obra Desc.": "Puesta en valor del espacio público del Predio Instituto Malbrán - ANLIS, Barrio de Barracas, Ciudad Autónoma de Buenos Aires.", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Puesta en valor del espacio público del Predio Instituto Malbrán - ANLIS, Barrio de Barracas, Ciudad Autónoma de Buenos Aires.", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Salud", "Pg": "49", "Sp": "3", "Py": "13", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 55000000.0, "Crédito Vigente": 55000000.0, "Crédito Potencial": -55000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -55000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 55000000.0, "Crédito Vigente": 55000000.0, "Crédito Potencial": -55000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -55000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "123317", "BAPIN Desc.": "Construcción Aulas y Talleres carrera Artes del Movimiento, Universidad Nacional de las Artes, en la localidad de Caba.", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Apoyo para el Desarrollo de la Infraestructura Universitaria II - Etapa B (CAF N° 8945)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "5", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 15000000.0, "Crédito Vigente": 15000000.0, "Crédito Potencial": -15000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -15000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 10000000.0, "Crédito Vigente": 10000000.0, "Crédito Potencial": -10000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -10000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 25000000.0, "Crédito Vigente": 25000000.0, "Crédito Potencial": -25000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -25000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "128777", "BAPIN Desc.": "Construcción del Nuevo Complejo Penitenciario Benjamín Paz - Provincia de Tucumán - Plan de Infraestructura Penitenciaria", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Tucumán", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Penitenciaria y de Servicios de Seguridad Interior y Defensa", "Proyecto Desc.": "", "Actividad Desc.": "Asistencia Financiera para Infraestructura Penitenciaria", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Sistema Penal", "Pg": "49", "Sp": "2", "Py": "0", "Ac": "1", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 1000000000.0, "Crédito Vigente": 1050000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1000000000.0, "Crédito Vigente": 1050000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "130936", "BAPIN Desc.": "Ampliación de Edificio Aulas Av. Costanera Este - E2, Unidad Académica Ciudad Universitaria, para la Universidad Nacional del Litoral, en la localidad de Santa Fe, Provincia de Santa Fe", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Santa Fe", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 500000000.0, "Crédito Vigente": 500000000.0, "Crédito Potencial": -500000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -500000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 350000000.0, "Crédito Vigente": 350000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 850000000.0, "Crédito Vigente": 850000000.0, "Crédito Potencial": -500000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -500000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "129232", "BAPIN Desc.": "Ampliación de Laboratorios Integrados - E2, Unidad Académica Facultad de Ciencias Agrarias y Forestales, para la Universidad Nacional de La Plata, en la localidad de La Plata, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 300000000.0, "Crédito Vigente": 300000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 460000000.0, "Crédito Vigente": 460000000.0, "Crédito Potencial": -460000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -460000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 760000000.0, "Crédito Vigente": 760000000.0, "Crédito Potencial": -460000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -460000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138175", "BAPIN Desc.": "Refacción de Laboratorios para Ciencias Agrarias, Unidad Académica Agrarias, para la Universidad Nacional de Lomas de Zamora, en la localidad de Lomas de Zamora, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 500000.0, "Crédito Vigente": 500000.0, "Crédito Potencial": -500000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -500000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 300000.0, "Crédito Vigente": 300000.0, "Crédito Potencial": -300000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -300000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 800000.0, "Crédito Vigente": 800000.0, "Crédito Potencial": -800000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -800000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "32064", "BAPIN Desc.": "CONSTRUCCIÓN DEL COMPLEJO PENITENCIARIO FEDERAL DE CONDENADOS-AGOTE I - MERCEDES- BUENOS AIRES-ETAPA 1", "Obra Desc.": "Complejo Federal de Condenados de Agote", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Penitenciaria y de Servicios de Seguridad Interior y Defensa", "Proyecto Desc.": "Complejo Federal de Condenados de Agote", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Sistema Penal", "Pg": "49", "Sp": "2", "Py": "10", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 10789012644.0, "Crédito Vigente": 10789012644.0, "Crédito Potencial": 22966726133.0, "Compromiso Consumido": 2543754736.0, "Devengado Consumido": 2543754736.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 10789012644.0, "Crédito Vigente": 10789012644.0, "Crédito Potencial": 22966726133.0, "Compromiso Consumido": 2543754736.0, "Devengado Consumido": 2543754736.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "130949", "BAPIN Desc.": "Construcción de Aulas, Laboratorios y Decanato Fac. de Ciencias Económicas, Unidad Académica Ciencias Economicas, para la Universidad Nacional de Rio Cuarto, en la localidad de Rio Cuarto, Provincia de Córdoba", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Córdoba", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 500000000.0, "Crédito Vigente": 500000000.0, "Crédito Potencial": -500000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -500000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 680500000.0, "Crédito Vigente": 680500000.0, "Crédito Potencial": -680500000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -680500000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1180500000.0, "Crédito Vigente": 1180500000.0, "Crédito Potencial": -1180500000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1180500000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138932", "BAPIN Desc.": "MUSEO NACIONAL DE BELLAS ARTES. Puente y Ampliación Edilicia - (COMUNA 2) CABA", "Obra Desc.": "Puente y Ampliación Edilicia Museo Nacional de Bellas Artes", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Puente y Ampliación Edilicia Museo Nacional de Bellas Artes", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "49", "Sp": "3", "Py": "37", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 15124221.0, "Crédito Vigente": 15124221.0, "Crédito Potencial": -15124221.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -15124221.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 15124221.0, "Crédito Vigente": 15124221.0, "Crédito Potencial": -15124221.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -15124221.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "130955", "BAPIN Desc.": "Construcción de Modulos Agroveterinarios de Aulas para Docencia y Desarrollos Productivos, Unidad Académica Facultad de Ciencias Agrarias y Veterinarias, para la Universidad Nacional del Nordeste, en la localidad de Corrientes, Provincia de Corrientes", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Corrientes", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 200000000.0, "Crédito Vigente": 200000000.0, "Crédito Potencial": -200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -200000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 330000000.0, "Crédito Vigente": 330000000.0, "Crédito Potencial": -330000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -330000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 530000000.0, "Crédito Vigente": 530000000.0, "Crédito Potencial": -530000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -530000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "133956", "BAPIN Desc.": "Ampliación e instalación eléctrica del MUSEO HISTÓRICO NACIONAL", "Obra Desc.": "Ampliación e Instalación Eléctrica del Museo Histórico Nacional", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Ampliación e Instalación Eléctrica del Museo Histórico Nacional", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "49", "Sp": "3", "Py": "10", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 3911230.0, "Crédito Vigente": 3911230.0, "Crédito Potencial": -3911230.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -3911230.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 3911230.0, "Crédito Vigente": 3911230.0, "Crédito Potencial": -3911230.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -3911230.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138181", "BAPIN Desc.": "Construcción de Edificio de Industrias Culturales, Artes y Comunicación, Unidad Académica Sede Central, para la Universidad Nacional de José C Paz, en la localidad de Jose C. Paz, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 200000000.0, "Crédito Vigente": 200000000.0, "Crédito Potencial": -200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -200000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 300000000.0, "Crédito Vigente": 300000000.0, "Crédito Potencial": -300000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -300000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 500000000.0, "Crédito Vigente": 500000000.0, "Crédito Potencial": -500000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -500000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "138168", "BAPIN Desc.": "Ampliación de Biblioteca, Aulas y Gabinetes - E2, Unidad Académica Facultad de Periodismo y Comunicación Social, para la Universidad Nacional de La Plata, en la localidad de La Plata, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 100000000.0, "Crédito Vigente": 100000000.0, "Crédito Potencial": -100000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -100000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 200000000.0, "Crédito Vigente": 200000000.0, "Crédito Potencial": -200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -200000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 300000000.0, "Crédito Vigente": 300000000.0, "Crédito Potencial": -300000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -300000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140391", "BAPIN Desc.": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Lomas de Zamora, Esteban Echeverría, Ezeiza, Almirante Brown, Presidente Perón, Cañuelas, San Vicente - Zona 5", "Obra Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Lomas de Zamora, Esteban Echeverría, Ezeiza, Almirante Brown - Zona 5", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "26", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6000000000.0, "Crédito Vigente": 6000000000.0, "Crédito Potencial": -5994949699.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -5994949699.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6000000000.0, "Crédito Vigente": 6000000000.0, "Crédito Potencial": -5994949699.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -5994949699.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "122885", "BAPIN Desc.": "Construcción Edificio Aulas y Laboratorios E21 para la Unidad Académica Sede Central, Universidad Nacional de Rafaela, en la localidad de Rafaela, Provincia de Santa Fe", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Santa Fe", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Apoyo para el Desarrollo de la Infraestructura Universitaria II - Etapa B (CAF N° 8945)", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "5", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 115000000.0, "Crédito Vigente": 115000000.0, "Crédito Potencial": -115000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -115000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 190000000.0, "Crédito Vigente": 190000000.0, "Crédito Potencial": -190000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -190000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 305000000.0, "Crédito Vigente": 305000000.0, "Crédito Potencial": -305000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -305000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140385", "BAPIN Desc.": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de General San Martín, Tres de Febrero, San Miguel, Malvinas Argentinas, José C. Paz, Pilar, Exaltación de la Cruz - Zona 2", "Obra Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de General San Martín, Tres de Febrero, San Miguel, Malvinas Argentinas, José C. Paz - Zona 2", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "26", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": -6200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -6200000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": -6200000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -6200000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "131392", "BAPIN Desc.": "Construcción de Aulas para Centro de Capacitación en Barrios Curita e Independencia (Predio de la Calle 4) - Gral. San Martín, Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Apoyo a la Infraestructura Comunitaria en Barrios Populares en la Emergencia (FONPLATA ARG 56/2021)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "28", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 109374113.0, "Crédito Vigente": 109374113.0, "Crédito Potencial": -109374113.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -109374113.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 109374113.0, "Crédito Vigente": 109374113.0, "Crédito Potencial": -109374113.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -109374113.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "131390", "BAPIN Desc.": "Construcción de Centro de Atención Primaria para la Salud, Aulas, Hogar Refugio y Centro Multipropósito - Barrio 31, Padre Mujica, Predio Capilla Cristo Obrero - Ciudad de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Ciudad Autónoma de Buenos Aires", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "Subprograma Desc.": "", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Apoyo a la Infraestructura Comunitaria en Barrios Populares en la Emergencia (FONPLATA ARG 56/2021)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Vivienda y Urbanismo", "Pg": "51", "Sp": "0", "Py": "0", "Ac": "28", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 45000000.0, "Crédito Vigente": 561626976.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 149433540.0, "Devengado Consumido": 149433540.0, "Pagado": 149433540.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 45000000.0, "Crédito Vigente": 561626976.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 149433540.0, "Devengado Consumido": 149433540.0, "Pagado": 149433540.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140384", "BAPIN Desc.": "Programa MAS, Etapa III - Construcción y Rehabilitación de Corredores Urbanos en el Gran Buenos Aires - Zona 2", "Obra Desc.": "Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Zona 2 (Programa MAS, Etapa III)", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires (Programa MAS, Etapa III)", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "63", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "130938", "BAPIN Desc.": "Construcción de Aulas y Laboratorios Carrera Medicina Veterinaria - Facultad de Bromatologia, Unidad Académica Facultad de Bromatologia / Carrera Veterinaria, para la Universidad Nacional de Entre Rios, en la localidad de Gualeguaychu, Provincia de Entre Ríos", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Entre Ríos", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Programa de Infraestructura Universitaria Fase IV (CAF 11746)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "11", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 400000000.0, "Crédito Vigente": 400000000.0, "Crédito Potencial": -400000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -400000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 260000000.0, "Crédito Vigente": 260000000.0, "Crédito Potencial": -260000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -260000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 660000000.0, "Crédito Vigente": 660000000.0, "Crédito Potencial": -660000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -660000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "122891", "BAPIN Desc.": "Construcción Facultad de Ciencias de la Salud - Aulas y talleres, Universidad Nacional del Centro de La Provincia de Buenos Aires, en la localidad de Olavarria, Provincia de Buenos Aires", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Proyecto Desc.": "", "Actividad Desc.": "Apoyo para el Desarrollo de la Infraestructura Universitaria II - Etapa B (CAF N° 8945)", "Fuente Desc.": "Crédito Externo", "Función Desc.": "Educación y Cultura", "Pg": "72", "Sp": "3", "Py": "0", "Ac": "5", "_rows": [{"Fuente Desc.": "Crédito Externo", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 300000000.0, "Crédito Vigente": 300000000.0, "Crédito Potencial": -300000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -300000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a universidades nacionales", "Crédito Inicial": 203000000.0, "Crédito Vigente": 203000000.0, "Crédito Potencial": -203000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -203000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 503000000.0, "Crédito Vigente": 503000000.0, "Crédito Potencial": -503000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -503000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140382", "BAPIN Desc.": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Vicente López, San Isidro, San Fernando, Tigre, Escobar, Campana, Zárate - Zona 1", "Obra Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires -Localidades de Vicente López, San Isidro, San Fernando, Tigre - Zona 1", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "26", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6200000000.0, "Crédito Vigente": 0.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6200000000.0, "Crédito Vigente": 0.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "140394", "BAPIN Desc.": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Avellaneda, Lanús, Quilmes, Berazategui, Florencio Varela - Zona 6", "Obra Desc.": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Avellaneda, Lanús, Quilmes, Berazategui, Florencio Varela - Zona 6", "Ubicación Geográfica Desc.": "Provincia de Buenos Aires", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "Subprograma Desc.": "Infraestructura de Transporte", "Proyecto Desc.": "Programa MAS, AMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Transporte", "Pg": "69", "Sp": "1", "Py": "26", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 182367740.0, "Devengado Consumido": 182367740.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6200000000.0, "Crédito Vigente": 6200000000.0, "Crédito Potencial": 0.0, "Compromiso Consumido": 182367740.0, "Devengado Consumido": 182367740.0, "Pagado": 0.0, "Crédito Restringido": 0.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "137202", "BAPIN Desc.": "Construcción de Ciudad Judicial, Orán, Salta (1°ETAPA) (SIPPE 152050)", "Obra Desc.": "", "Ubicación Geográfica Desc.": "Provincia de Salta", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Penitenciaria y de Servicios de Seguridad Interior y Defensa", "Proyecto Desc.": "", "Actividad Desc.": "Asistencia Financiera para Infraestructura Judicial", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Sistema Penal", "Pg": "49", "Sp": "2", "Py": "0", "Ac": "3", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Transferencias", "Principal Desc.": "Transferencias a instituciones provinciales y municipales para financiar gastos de capital", "Crédito Inicial": 2000000000.0, "Crédito Vigente": 1950000000.0, "Crédito Potencial": -1050000000.0, "Compromiso Consumido": 719495552.0, "Devengado Consumido": 719495552.0, "Pagado": 0.0, "Crédito Restringido": -1050000000.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 2000000000.0, "Crédito Vigente": 1950000000.0, "Crédito Potencial": -1050000000.0, "Compromiso Consumido": 719495552.0, "Devengado Consumido": 719495552.0, "Pagado": 0.0, "Crédito Restringido": -1050000000.0, "Compromiso Preventivo": 0.0}, {"BAPIN": "127550", "BAPIN Desc.": "Monumento Nacional de la Bandera Etapa II- Restauración - Rosario, Santa Fe", "Obra Desc.": "Monumento Nacional de la Bandera Etapa II- Restauración - Rosario, Santa Fe", "Ubicación Geográfica Desc.": "Provincia de Santa Fe", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Proyecto Desc.": "Monumento Nacional de la Bandera Etapa II- Restauración - Rosario, Santa Fe", "Actividad Desc.": "", "Fuente Desc.": "Tesoro Nacional", "Función Desc.": "Educación y Cultura", "Pg": "49", "Sp": "3", "Py": "22", "Ac": "0", "_rows": [{"Fuente Desc.": "Tesoro Nacional", "Inciso Desc.": "Bienes de uso", "Principal Desc.": "Construcciones", "Crédito Inicial": 1500000000.0, "Crédito Vigente": 1500000000.0, "Crédito Potencial": -1001711818.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1001711818.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 1500000000.0, "Crédito Vigente": 1500000000.0, "Crédito Potencial": -1001711818.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1001711818.0, "Compromiso Preventivo": 0.0}];
+let PROGRAMAS      = [{"Pg": "49", "Programa Desc.": "Consolidación Urbana, Mejoramiento de Barrios y Puesta en Valor de Centralidades", "_subprogramas": [{"Sp": "3", "Subprograma Desc.": "Desarrollo de Infraestructura Cultural y Turística", "Crédito Inicial": 2293205604.0, "Crédito Vigente": 2293205604.0, "Crédito Potencial": -1794917422.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -1794917422.0, "Compromiso Preventivo": 0.0}, {"Sp": "2", "Subprograma Desc.": "Desarrollo de Infraestructura Penitenciaria y de Servicios de Seguridad Interior y Defensa", "Crédito Inicial": 13789012644.0, "Crédito Vigente": 13789012644.0, "Crédito Potencial": 21916726133.0, "Compromiso Consumido": 3263250288.0, "Devengado Consumido": 3263250288.0, "Pagado": 0.0, "Crédito Restringido": -1050000000.0, "Compromiso Preventivo": 0.0}], "_fuentes": [{"Fuente Desc.": "Tesoro Nacional", "Crédito Inicial": 16082218248.0, "Crédito Vigente": 16082218248.0, "Crédito Potencial": 20121808711.0, "Compromiso Consumido": 3263250288.0, "Devengado Consumido": 3263250288.0, "Pagado": 0.0, "Crédito Restringido": -2844917422.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 16082218248.0, "Crédito Vigente": 16082218248.0, "Crédito Potencial": 20121808711.0, "Compromiso Consumido": 3263250288.0, "Devengado Consumido": 3263250288.0, "Pagado": 0.0, "Crédito Restringido": -2844917422.0, "Compromiso Preventivo": 0.0, "_obras": [{"BAPIN": "131686", "desc": "Restauración y puesta en valor del Palacio Haedo, C.A.B.A.", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "137202", "desc": "Construcción de Ciudad Judicial, Orán, Salta (1°ETAPA) (SIPPE 152050)", "ug": "Provincia de Salta"}, {"BAPIN": "138797", "desc": "Instituto Malbrán. Puesta en valor del espacio público del predio ANLIS / B° Barracas (Comuna 4) CABA", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "127673", "desc": "Refuncionalización y Restauración del Hotel N°1 de la Unidad Turística del Complejo Embalse - Ciudad de Embalse, Provincia de Córdoba", "ug": "Provincia de Córdoba"}, {"BAPIN": "102289", "desc": "Refuncionalización y Restauración del Hotel N°4 de la Unidad Turística del Complejo Chapadmalal - Municipio General Pueyrredón, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "32064", "desc": "CONSTRUCCIÓN DEL COMPLEJO PENITENCIARIO FEDERAL DE CONDENADOS-AGOTE I - MERCEDES- BUENOS AIRES-ETAPA 1", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "138925", "desc": "CONSTRUCCIÓN - Nuevo Edificio Tecnología Médica ANMAT - (COMUNA 4) CABA", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "133956", "desc": "Ampliación e instalación eléctrica del MUSEO HISTÓRICO NACIONAL", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "138932", "desc": "MUSEO NACIONAL DE BELLAS ARTES. Puente y Ampliación Edilicia - (COMUNA 2) CABA", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "128777", "desc": "Construcción del Nuevo Complejo Penitenciario Benjamín Paz - Provincia de Tucumán - Plan de Infraestructura Penitenciaria", "ug": "Provincia de Tucumán"}, {"BAPIN": "127550", "desc": "Monumento Nacional de la Bandera Etapa II- Restauración - Rosario, Santa Fe", "ug": "Provincia de Santa Fe"}]}, {"Pg": "51", "Programa Desc.": "Apoyo para el Desarrollo de Obra Pública", "_subprogramas": [{"Sp": "0", "Subprograma Desc.": "", "Crédito Inicial": 6344000000.0, "Crédito Vigente": 6344000000.0, "Crédito Potencial": -5782373024.0, "Compromiso Consumido": 149433540.0, "Devengado Consumido": 149433540.0, "Pagado": 149433540.0, "Crédito Restringido": -5782373024.0, "Compromiso Preventivo": 0.0}], "_fuentes": [{"Fuente Desc.": "Tesoro Nacional", "Crédito Inicial": 647000000.0, "Crédito Vigente": 647000000.0, "Crédito Potencial": -647000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -647000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Crédito Externo", "Crédito Inicial": 5697000000.0, "Crédito Vigente": 5697000000.0, "Crédito Potencial": -5135373024.0, "Compromiso Consumido": 149433540.0, "Devengado Consumido": 149433540.0, "Pagado": 149433540.0, "Crédito Restringido": -5135373024.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 6344000000.0, "Crédito Vigente": 6344000000.0, "Crédito Potencial": -5782373024.0, "Compromiso Consumido": 149433540.0, "Devengado Consumido": 149433540.0, "Pagado": 149433540.0, "Crédito Restringido": -5782373024.0, "Compromiso Preventivo": 0.0, "_obras": [{"BAPIN": "138119", "desc": "Pavimentación urbana - Avda. Edison y Avda Arribalzaga - Resistencia - CHACO", "ug": "Provincia del Chaco"}, {"BAPIN": "131392", "desc": "Construcción de Aulas para Centro de Capacitación en Barrios Curita e Independencia (Predio de la Calle 4) - Gral. San Martín, Buenos Aires", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "138120", "desc": "Pavimentación urbana - Rada Tilly - CHUBUT", "ug": "Provincia del Chubut"}, {"BAPIN": "145398", "desc": "Construcción de aulas taller barrio Libertad- Merlo - Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "138118", "desc": "Pavimentación urbana en Barranqueras – Avda. 9 de Julio Y Avda. Arribalzaga - CHACO", "ug": "Provincia del Chaco"}, {"BAPIN": "131390", "desc": "Construcción de Centro de Atención Primaria para la Salud, Aulas, Hogar Refugio y Centro Multipropósito - Barrio 31, Padre Mujica, Predio Capilla Cristo Obrero - Ciudad de Buenos Aires", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "128853", "desc": "Mejoramiento del Espacio Público Ushuaia - Ushuaia - TIERRA DEL FUEGO", "ug": "Provincia de Tierra del Fuego, Antártida e Islas del Atlántico Sur"}]}, {"Pg": "69", "Programa Desc.": "Fortalecimiento de la Infraestructura para el Transporte y la Movilidad Sostenible", "_subprogramas": [{"Sp": "1", "Subprograma Desc.": "Infraestructura de Transporte", "Crédito Inicial": 36800000000.0, "Crédito Vigente": 36800000000.0, "Crédito Potencial": -12194949699.0, "Compromiso Consumido": 182367740.0, "Devengado Consumido": 182367740.0, "Pagado": 0.0, "Crédito Restringido": -12194949699.0, "Compromiso Preventivo": 0.0}], "_fuentes": [{"Fuente Desc.": "Tesoro Nacional", "Crédito Inicial": 36800000000.0, "Crédito Vigente": 36800000000.0, "Crédito Potencial": -12194949699.0, "Compromiso Consumido": 182367740.0, "Devengado Consumido": 182367740.0, "Pagado": 0.0, "Crédito Restringido": -12194949699.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 36800000000.0, "Crédito Vigente": 36800000000.0, "Crédito Potencial": -12194949699.0, "Compromiso Consumido": 182367740.0, "Devengado Consumido": 182367740.0, "Pagado": 0.0, "Crédito Restringido": -12194949699.0, "Compromiso Preventivo": 0.0, "_obras": [{"BAPIN": "140390", "desc": "Programa MAS, Etapa III - Construcción y Rehabilitación de Corredores Urbanos en el Gran Buenos Aires - Zona 5", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "140382", "desc": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Vicente López, San Isidro, San Fernando, Tigre, Escobar, Campana, Zárate - Zona 1", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "140391", "desc": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Lomas de Zamora, Esteban Echeverría, Ezeiza, Almirante Brown, Presidente Perón, Cañuelas, San Vicente - Zona 5", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "140385", "desc": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de General San Martín, Tres de Febrero, San Miguel, Malvinas Argentinas, José C. Paz, Pilar, Exaltación de la Cruz - Zona 2", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "140394", "desc": "Programa MAS, RMBA - Etapa IV - Construcción y Rehabilitación de Corredores Urbanos en la Región Metropolitana de Buenos Aires - Localidades de Avellaneda, Lanús, Quilmes, Berazategui, Florencio Varela - Zona 6", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "140384", "desc": "Programa MAS, Etapa III - Construcción y Rehabilitación de Corredores Urbanos en el Gran Buenos Aires - Zona 2", "ug": "Provincia de Buenos Aires"}]}, {"Pg": "72", "Programa Desc.": "Fortalecimiento de la Infraestructura Social, del Cuidado y Sanitaria", "_subprogramas": [{"Sp": "3", "Subprograma Desc.": "Desarrollo de la Infraestructura del Conocimiento", "Crédito Inicial": 8656000000.0, "Crédito Vigente": 8656000000.0, "Crédito Potencial": -8006000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -8006000000.0, "Compromiso Preventivo": 0.0}, {"Sp": "2", "Subprograma Desc.": "Desarrollo de Infraestructura del Cuidado y Sanitaria", "Crédito Inicial": 117781752.0, "Crédito Vigente": 117781752.0, "Crédito Potencial": -117781752.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -117781752.0, "Compromiso Preventivo": 0.0}], "_fuentes": [{"Fuente Desc.": "Crédito Externo", "Crédito Inicial": 5303000000.0, "Crédito Vigente": 5303000000.0, "Crédito Potencial": -5303000000.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -5303000000.0, "Compromiso Preventivo": 0.0}, {"Fuente Desc.": "Tesoro Nacional", "Crédito Inicial": 3470781752.0, "Crédito Vigente": 3470781752.0, "Crédito Potencial": -2820781752.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -2820781752.0, "Compromiso Preventivo": 0.0}], "Crédito Inicial": 8773781752.0, "Crédito Vigente": 8773781752.0, "Crédito Potencial": -8123781752.0, "Compromiso Consumido": 0.0, "Devengado Consumido": 0.0, "Pagado": 0.0, "Crédito Restringido": -8123781752.0, "Compromiso Preventivo": 0.0, "_obras": [{"BAPIN": "136431", "desc": "Reforma y mejoras, Impermeabilización y Tratamiento de Fachadas - Hospital de Pediatría Prof. Dr. Juan P. Garrahan , CABA", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "138170", "desc": "Construcción de Edifcio Escuela Secundaria Tecnica, Unidad Académica Escuela Pre Universitaria, para la Universidad Nacional de Avellaneda, en la localidad de Avellaneda, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "129232", "desc": "Ampliación de Laboratorios Integrados - E2, Unidad Académica Facultad de Ciencias Agrarias y Forestales, para la Universidad Nacional de La Plata, en la localidad de La Plata, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "138175", "desc": "Refacción de Laboratorios para Ciencias Agrarias, Unidad Académica Agrarias, para la Universidad Nacional de Lomas de Zamora, en la localidad de Lomas de Zamora, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "138181", "desc": "Construcción de Edificio de Industrias Culturales, Artes y Comunicación, Unidad Académica Sede Central, para la Universidad Nacional de José C Paz, en la localidad de Jose C. Paz, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "122885", "desc": "Construcción Edificio Aulas y Laboratorios E21 para la Unidad Académica Sede Central, Universidad Nacional de Rafaela, en la localidad de Rafaela, Provincia de Santa Fe", "ug": "Provincia de Santa Fe"}, {"BAPIN": "129239", "desc": "Construcción de Aulas Kinesiologia,Facultad de Salud / Carrera Kinesiologia, Universidad Nacional de Entre Ríos, en la localidad de Villaguay, Provincia de Entre Ríos", "ug": "Provincia de Entre Ríos"}, {"BAPIN": "123309", "desc": "Construcción Módulos de Aulas de Uso Común, Universidad Nacional de Villa María, en la localidad de Villa María, Provincia de Córdoba", "ug": "Provincia de Córdoba"}, {"BAPIN": "123317", "desc": "Construcción Aulas y Talleres carrera Artes del Movimiento, Universidad Nacional de las Artes, en la localidad de Caba.", "ug": "Ciudad Autónoma de Buenos Aires"}, {"BAPIN": "130949", "desc": "Construcción de Aulas, Laboratorios y Decanato Fac. de Ciencias Económicas, Unidad Académica Ciencias Economicas, para la Universidad Nacional de Rio Cuarto, en la localidad de Rio Cuarto, Provincia de Córdoba", "ug": "Provincia de Córdoba"}, {"BAPIN": "130955", "desc": "Construcción de Modulos Agroveterinarios de Aulas para Docencia y Desarrollos Productivos, Unidad Académica Facultad de Ciencias Agrarias y Veterinarias, para la Universidad Nacional del Nordeste, en la localidad de Corrientes, Provincia de Corrientes", "ug": "Provincia de Corrientes"}, {"BAPIN": "138168", "desc": "Ampliación de Biblioteca, Aulas y Gabinetes - E2, Unidad Académica Facultad de Periodismo y Comunicación Social, para la Universidad Nacional de La Plata, en la localidad de La Plata, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "130936", "desc": "Ampliación de Edificio Aulas Av. Costanera Este - E2, Unidad Académica Ciudad Universitaria, para la Universidad Nacional del Litoral, en la localidad de Santa Fe, Provincia de Santa Fe", "ug": "Provincia de Santa Fe"}, {"BAPIN": "143330", "desc": "Ampliación Aulas en Ala 63 - Edificio Central- Facultad de Trabajo Social-Universidad Nacional de La Plata", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "122891", "desc": "Construcción Facultad de Ciencias de la Salud - Aulas y talleres, Universidad Nacional del Centro de La Provincia de Buenos Aires, en la localidad de Olavarria, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "123307", "desc": "Construcción Centro de Salud para la Unidad Académica Campus Villa María - Secretaría de Bienestar, Universidad Nacional de Villa María, en la localidad de Villa María, Provincia de Córdoba", "ug": "Provincia de Córdoba"}, {"BAPIN": "130937", "desc": "Construcción de Torre de Ingenierías, Unidad Académica Campus Miguelete, para la Universidad Nacional de General San Martín, en la localidad de General San Martín, Provincia de Buenos Aires", "ug": "Provincia de Buenos Aires"}, {"BAPIN": "130938", "desc": "Construcción de Aulas y Laboratorios Carrera Medicina Veterinaria - Facultad de Bromatologia, Unidad Académica Facultad de Bromatologia / Carrera Veterinaria, para la Universidad Nacional de Entre Rios, en la localidad de Gualeguaychu, Provincia de Entre Ríos", "ug": "Provincia de Entre Ríos"}]}];
+let PROGRAMADO_MAP = {"128777": 1000000000.0, "137202": 2000000000.0, "32064": 20211784823.0, "32241": 0.0, "127550": 1500000000.0, "131686": 0.0, "131390": 941045871.0, "131342": 3312988876.0, "140381": 0.0, "140384": 0.0, "140386": 615530898.0, "140390": 0.0, "140392": 2900000000.0, "140382": 3550000000.0, "140385": 4483756288.0, "140387": 14328700733.0, "140391": 802095349.0, "140394": 890686363.0, "144298": 1627437450.0};
+let DEVENGADO_MAP = {"137202": [{"estado": "Devengado", "expediente": "EX-2025-126340693- -APN-SOP#MEC", "certificado": "CERTIFICADO Nº 22", "monto": 23636064.23, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-108562996- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº20", "monto": 36925944.99, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025 - 128724024- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº22", "monto": 143047751.51, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-119084760- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº21", "monto": 100726525.24, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-96365947- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº16", "monto": 56907852.15, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-139585543- -APN-SOP#MEC", "certificado": "Certificado N° 23", "monto": 30540882.85, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2026-04113687- -APN-SOP#MEC", "certificado": "CERTIFICADO Nº 24", "monto": 28821611.96, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-119058728- -APN-SOP#MEC", "certificado": "CERTIFICADO Nº 21", "monto": 16643264.6, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-93557943- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº19", "monto": 42279806.98, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2025-66214788- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº17", "monto": 55129729.05, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2026-04111755- -APN-SOP#MEC", "certificado": "Ajuste de certificado redeterminado Nº23", "monto": 184836118.12, "fechaDevengado": "20/02/2026", "fechaPagado": ""}], "32064": [{"estado": "Devengado", "expediente": "EX-2026-02750798- -APN-SOP#MEC ", "certificado": "Certificado número 13 del Adicional n° 3", "monto": 2416377278.22, "fechaDevengado": "20/02/2026", "fechaPagado": ""}, {"estado": "Devengado", "expediente": "EX-2026-04587258- -APN-SOP#MEC", "certificado": "certificado redeterminado N°12 de la Variante 3", "monto": 127377458.06, "fechaDevengado": "20/02/2026", "fechaPagado": ""}], "140394": [{"estado": "Devengado", "expediente": "EX-2025-142031135- -APN-SOP#MEC", "certificado": "Certificado Básico N°13 readecuado", "monto": 182367739.85, "fechaDevengado": "20/02/2026", "fechaPagado": ""}]};
+let OBRAS_ANTERIOR    = [];
+let PROGRAMAS_ANTERIOR= [];
+let CAMBIOS           = [];
+let CAMBIOS_PROGRAMAS = [];
+let cambiosLoaded  = false;
+let cambiosFiltro  = 'obras';
+let currentTab     = 'obras';
+
+// ── FORMAT ────────────────────────────────────────────────────────────────────
+function fmt(n) {
+  if (n === null || n === undefined || isNaN(n)) return '$ 0';
+  const abs = Math.abs(n);
+  const sign = n < 0 ? '-' : '';
+  return sign + '$ ' + abs.toLocaleString('es-AR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+}
+
+// ── NUMBER PARSER ────────────────────────────────────────────────────────────
+function parseNum(s) {
+  if (!s || s.trim() === '') return 0;
+  s = s.trim().replace(/^"|"$/g, '');
+  if (/[eE]/.test(s)) return Number(s) || 0;
+  const dotsCount  = (s.match(/\./g) || []).length;
+  const commaCount = (s.match(/,/g) || []).length;
+  let clean;
+  if (dotsCount > 1) { clean = s.replace(/\./g, ''); }
+  else if (commaCount > 1) { clean = s.replace(/,/g, ''); }
+  else if (dotsCount === 1 && commaCount === 1) {
+    clean = s.lastIndexOf(',') > s.lastIndexOf('.') ? s.replace(/\./g,'').replace(',','.') : s.replace(/,/g,'');
+  } else if (commaCount === 1 && dotsCount === 0) {
+    const parts = s.split(',');
+    clean = parts[1].length <= 2 ? s.replace(',','.') : s.replace(',','');
+  } else { clean = s; }
+  return parseFloat(clean) || 0;
+}
+
+// ── CSV PARSER ────────────────────────────────────────────────────────────────
+function parseCSV(text) {
+  const lines = text.trim().split('\n');
+  const headers = lines[0].split(',').map(h => h.replace(/^"|"$/g,'').trim());
+  return lines.slice(1).map(line => {
+    const vals = []; let cur = ''; let inQ = false;
+    for (let c of line) {
+      if (c === '"') { inQ = !inQ; }
+      else if (c === ',' && !inQ) { vals.push(cur.trim()); cur = ''; }
+      else cur += c;
+    }
+    vals.push(cur.trim());
+    const row = {};
+    headers.forEach((h,i) => row[h] = vals[i] !== undefined ? vals[i].replace(/^"|"$/g,'') : '');
+    return row;
+  });
+}
+
+// ── PROCESS DATA ──────────────────────────────────────────────────────────────
+function processData(rows) {
+  const FIN = ['Crédito Inicial','Crédito Vigente','Crédito Potencial','Compromiso Consumido','Devengado Consumido','Pagado','Crédito Restringido','Compromiso Preventivo'];
+  const obrasMap = {};
+  rows.forEach(r => {
+    const bapin = r['BAPIN'] && r['BAPIN'] !== '0' ? r['BAPIN'] : null;
+    if (!bapin) return;
+    if (!obrasMap[bapin]) {
+      obrasMap[bapin] = {
+        BAPIN: bapin,
+        'BAPIN Desc.': r['BAPIN Desc.']||'', 'Obra Desc.': r['Obra Desc.']||'',
+        'Ubicación Geográfica Desc.': r['Ubicación Geográfica Desc.']||'',
+        'Programa Desc.': r['Programa Desc.']||'', 'Subprograma Desc.': r['Subprograma Desc.']||'',
+        'Proyecto Desc.': r['Proyecto Desc.']||'', 'Actividad Desc.': r['Actividad Desc.']||'',
+        'Fuente Desc.': r['Fuente Desc.']||'', 'Función Desc.': r['Función Desc.']||'',
+        'Pg': r['Pg']||'', 'Sp': r['Sp']||'0', 'Py': r['Py']||'0', 'Ac': r['Ac']||'0',
+        _rows: []
+      };
+      FIN.forEach(c => obrasMap[bapin][c] = 0);
+    }
+    FIN.forEach(c => obrasMap[bapin][c] += parseNum(r[c]));
+    const row = {'Fuente Desc.': r['Fuente Desc.']||'','Inciso Desc.': r['Inciso Desc.']||'','Principal Desc.': r['Principal Desc.']||''};
+    FIN.forEach(c => row[c] = parseNum(r[c]));
+    obrasMap[bapin]._rows.push(row);
+  });
+
+  const filtered = rows.filter(r => { const i = parseInt(r['In']||0); return i===4||i===5; });
+  const pgMap = {};
+  filtered.forEach(r => {
+    const pg = r['Pg']; if (!pg) return;
+    if (!pgMap[pg]) {
+      pgMap[pg] = { Pg: pg, 'Programa Desc.': r['Programa Desc.']||'', _sp:{}, _ft:{}, _bapins: new Set() };
+      FIN.forEach(c => pgMap[pg][c] = 0);
+    }
+    FIN.forEach(c => pgMap[pg][c] += parseNum(r[c]));
+    const sp = r['Sp']||'0';
+    if (!pgMap[pg]._sp[sp]) { pgMap[pg]._sp[sp] = {'Sp':sp,'Subprograma Desc.':r['Subprograma Desc.']||''}; FIN.forEach(c=>pgMap[pg]._sp[sp][c]=0); }
+    FIN.forEach(c => pgMap[pg]._sp[sp][c] += parseNum(r[c]));
+    const ft = r['Fuente Desc.']||'';
+    if (!pgMap[pg]._ft[ft]) { pgMap[pg]._ft[ft] = {'Fuente Desc.':ft}; FIN.forEach(c=>pgMap[pg]._ft[ft][c]=0); }
+    FIN.forEach(c => pgMap[pg]._ft[ft][c] += parseNum(r[c]));
+    if (r['BAPIN'] && r['BAPIN']!=='0') pgMap[pg]._bapins.add(r['BAPIN']);
+  });
+
+  const PROGS = Object.values(pgMap).map(p => {
+    const obras = [...p._bapins].map(b => {
+      const o = obrasMap[b];
+      return o ? {BAPIN:b, desc: o['BAPIN Desc.']||o['Obra Desc.'], ug: o['Ubicación Geográfica Desc.']} : null;
+    }).filter(Boolean);
+    return { ...p, _subprogramas: Object.values(p._sp), _fuentes: Object.values(p._ft), _obras: obras, _sp: undefined, _ft: undefined, _bapins: undefined };
+  });
+
+  return { OBRAS: Object.values(obrasMap), PROGRAMAS: PROGS };
+}
+
+// ── HELPERS ───────────────────────────────────────────────────────────────────
+function getProgramado(o) { return PROGRAMADO_MAP[o.BAPIN] || 0; }
+function getDevengados(o) { return DEVENGADO_MAP[o.BAPIN] || []; }
+
+// ── RENDER OBRA CARD ──────────────────────────────────────────────────────────
+function renderCard(o) {
+  const saldo    = o['Crédito Vigente'] - o['Devengado Consumido'];
+  const saldoPot = saldo + o['Crédito Potencial'];
+  const programado = getProgramado(o);
+  const devs = getDevengados(o);
+  const pct  = o['Crédito Vigente'] > 0 ? Math.min(100, (o['Devengado Consumido']/o['Crédito Vigente'])*100) : 0;
+  return `
+  <div class="obra-card" id="card-${o.BAPIN}">
+    <div class="obra-header">
+      <div class="obra-title-block">
+        <div class="obra-meta">
+          <span class="bapin-id">BAPIN ${o.BAPIN}</span>
+          <span class="obra-codes">Programa ${o.Pg} · Subprog. ${o.Sp} · Proyecto ${o.Py} · Actividad ${o.Ac}</span>
+        </div>
+        <div class="obra-name">${o['BAPIN Desc.'] || o['Obra Desc.']}</div>
+        <div class="obra-badges">
+          ${o['Ubicación Geográfica Desc.'] ? `<span class="badge badge-loc">${o['Ubicación Geográfica Desc.']}</span>` : ''}
+          ${o['Programa Desc.'] ? `<span class="badge badge-prog">${o['Programa Desc.']}</span>` : ''}
+          ${o['Fuente Desc.'] ? `<span class="badge badge-fuente">${o['Fuente Desc.']}</span>` : ''}
+          ${o['Función Desc.'] ? `<span class="badge badge-func">${o['Función Desc.']}</span>` : ''}
+        </div>
+      </div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="kpi-label">Crédito Inicial</div><div class="kpi-value accent">${fmt(o['Crédito Inicial'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Crédito Vigente</div><div class="kpi-value">${fmt(o['Crédito Vigente'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Crédito Potencial</div><div class="kpi-value ${o['Crédito Potencial']>=0?'positive':'negative'}">${fmt(o['Crédito Potencial'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Devengado Consumido</div><div class="kpi-value positive">${fmt(o['Devengado Consumido'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Programado</div><div class="kpi-value" style="color:#f7e08a">${fmt(programado)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Saldo Crédito Vigente</div><div class="kpi-value ${saldo>=0?'positive':'negative'}">${fmt(saldo)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Saldo Crédito Potencial</div><div class="kpi-value ${saldoPot>=0?'positive':'negative'}">${fmt(saldoPot)}</div></div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">Ejecución: ${pct.toFixed(1)}%</div>
+    </div>
+    ${devs.length > 0 ? `
+    <div style="margin-top:16px">
+      <div class="section-title">Devengados 2026 · ${devs.length} registro${devs.length!==1?'s':''}</div>
+      <table class="detalle-table">
+        <thead><tr><th>Estado</th><th>Expediente</th><th>Certificado</th><th style="text-align:right">Monto</th><th>Fecha Dev.</th><th>Fecha Pago</th></tr></thead>
+        <tbody>
+          ${devs.map(d=>`
+            <tr>
+              <td><span class="badge" style="background:${d.estado==='Pagado'?'rgba(6,214,160,0.15)':'rgba(240,180,41,0.15)'};color:${d.estado==='Pagado'?'var(--green)':'var(--gold)'};font-size:9px">${d.estado}</span></td>
+              <td style="font-size:10px;color:var(--muted);max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${d.expediente}">${d.expediente}</td>
+              <td style="font-size:10px;color:var(--text)">${d.certificado}</td>
+              <td class="num" style="font-size:11px">${fmt(d.monto)}</td>
+              <td style="font-size:10px;color:var(--muted)">${d.fechaDevengado}</td>
+              <td style="font-size:10px;color:var(--muted)">${d.fechaPagado||'—'}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>` : ''}
+  </div>`;
+}
+
+// ── RENDER PROGRAMA CARD ──────────────────────────────────────────────────────
+function renderProgCard(p, idx) {
+  const saldo    = p['Crédito Vigente'] - p['Devengado Consumido'];
+  const saldoPot = saldo + p['Crédito Potencial'];
+  const pct = p['Crédito Vigente'] > 0 ? Math.min(100,(p['Devengado Consumido']/p['Crédito Vigente'])*100) : 0;
+  return `
+  <div class="prog-card" id="prog-card-${p.Pg}-${idx}">
+    <div class="obra-header">
+      <div class="obra-title-block">
+        <div class="prog-subtitle">Programa ${p.Pg} · ${(p._obras||[]).length} obras</div>
+        <div class="prog-title">${p['Programa Desc.']}</div>
+      </div>
+      <button class="toggle-btn" id="pbtn-${p.Pg}-${idx}" onclick="toggleProg('${p.Pg}','${idx}')">Ver detalle ↓</button>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi-box"><div class="kpi-label">Crédito Inicial</div><div class="kpi-value accent">${fmt(p['Crédito Inicial'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Crédito Vigente</div><div class="kpi-value">${fmt(p['Crédito Vigente'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Crédito Potencial</div><div class="kpi-value ${p['Crédito Potencial']>=0?'positive':'negative'}">${fmt(p['Crédito Potencial'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Devengado Consumido</div><div class="kpi-value positive">${fmt(p['Devengado Consumido'])}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Saldo Crédito Vigente</div><div class="kpi-value ${saldo>=0?'positive':'negative'}">${fmt(saldo)}</div></div>
+      <div class="kpi-box"><div class="kpi-label">Saldo Crédito Potencial</div><div class="kpi-value ${saldoPot>=0?'positive':'negative'}">${fmt(saldoPot)}</div></div>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-track"><div class="progress-fill" style="width:${pct}%"></div></div>
+      <div class="progress-label">Ejecución: ${pct.toFixed(1)}%</div>
+    </div>
+    <div class="prog-details" id="pdet-${p.Pg}-${idx}">
+      <div class="section-title">Subprogramas</div>
+      <table class="detalle-table">
+        <thead><tr><th>Subprograma</th><th style="text-align:right">Crd. Inicial</th><th style="text-align:right">Crd. Vigente</th><th style="text-align:right">Crd. Potencial</th><th style="text-align:right">Devengado</th><th style="text-align:right">Saldo Vig.</th><th style="text-align:right">Saldo Pot.</th></tr></thead>
+        <tbody>
+          ${(p._subprogramas||[]).map(s=>{
+            const sv=s['Crédito Vigente']-s['Devengado Consumido'];
+            const sp2=sv+s['Crédito Potencial'];
+            return `<tr>
+              <td style="font-size:11px">${s['Subprograma Desc.']||'(sin subprograma)'}</td>
+              <td class="num" style="font-size:11px">${fmt(s['Crédito Inicial'])}</td>
+              <td class="num" style="font-size:11px">${fmt(s['Crédito Vigente'])}</td>
+              <td class="num" style="font-size:11px;color:${s['Crédito Potencial']>=0?'var(--green)':'var(--red)'}">${fmt(s['Crédito Potencial'])}</td>
+              <td class="num" style="color:var(--green);font-size:11px">${fmt(s['Devengado Consumido'])}</td>
+              <td class="num" style="font-size:11px;color:${sv>=0?'var(--green)':'var(--red)'}">${fmt(sv)}</td>
+              <td class="num" style="font-size:11px;color:${sp2>=0?'var(--green)':'var(--red)'}">${fmt(sp2)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="section-title">Fuentes</div>
+      <table class="detalle-table">
+        <thead><tr><th>Fuente</th><th style="text-align:right">Crd. Inicial</th><th style="text-align:right">Crd. Vigente</th><th style="text-align:right">Crd. Potencial</th><th style="text-align:right">Devengado</th><th style="text-align:right">Saldo Vig.</th><th style="text-align:right">Saldo Pot.</th></tr></thead>
+        <tbody>
+          ${(p._fuentes||[]).map(f=>{
+            const sv=f['Crédito Vigente']-f['Devengado Consumido'];
+            const sp2=sv+f['Crédito Potencial'];
+            return `<tr>
+              <td style="font-size:11px"><span class="badge badge-fuente" style="font-size:9px">${f['Fuente Desc.']}</span></td>
+              <td class="num" style="font-size:11px">${fmt(f['Crédito Inicial'])}</td>
+              <td class="num" style="font-size:11px">${fmt(f['Crédito Vigente'])}</td>
+              <td class="num" style="font-size:11px;color:${f['Crédito Potencial']>=0?'var(--green)':'var(--red)'}">${fmt(f['Crédito Potencial'])}</td>
+              <td class="num" style="color:var(--green);font-size:11px">${fmt(f['Devengado Consumido'])}</td>
+              <td class="num" style="font-size:11px;color:${sv>=0?'var(--green)':'var(--red)'}">${fmt(sv)}</td>
+              <td class="num" style="font-size:11px;color:${sp2>=0?'var(--green)':'var(--red)'}">${fmt(sp2)}</td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+      <div class="section-title">Obras</div>
+      ${(p._obras||[]).map(ob=>`
+        <div style="padding:6px 0;border-bottom:1px solid rgba(53,71,102,0.4);display:flex;align-items:center;gap:10px;cursor:pointer" onclick="goToObra('${ob.BAPIN}')">
+          <span class="bapin-id" style="font-size:10px">${ob.BAPIN}</span>
+          <span style="font-size:12px;flex:1">${ob.desc}</span>
+          <span style="font-size:10px;color:var(--muted)">${ob.ug}</span>
+        </div>`).join('')}
+    </div>
+  </div>`;
+}
+
+function toggleProg(pg, idx) {
+  const det = document.getElementById(`pdet-${pg}-${idx}`);
+  const btn = document.getElementById(`pbtn-${pg}-${idx}`);
+  const open = det.style.display === 'block';
+  det.style.display = open ? 'none' : 'block';
+  btn.textContent  = open ? 'Ver detalle ↓' : 'Cerrar ↑';
+  btn.classList.toggle('active', !open);
+}
+
+function goToObra(bapin) {
+  switchTab('obras');
+  document.getElementById('searchInput').value = bapin;
+  doSearch(bapin);
+}
+
+// ── CAMBIOS ───────────────────────────────────────────────────────────────────
+const FIN_LABELS = {
+  'Crédito Inicial':'Crd. Inicial','Crédito Vigente':'Crd. Vigente','Crédito Potencial':'Crd. Potencial',
+  'Compromiso Consumido':'Comp. Consumido','Devengado Consumido':'Devengado','Pagado':'Pagado'
+};
+const FIN_COLS = Object.keys(FIN_LABELS);
+
+function calcCambios() {
+  const antMap = {};
+  OBRAS_ANTERIOR.forEach(o => antMap[o.BAPIN] = o);
+  const result = [];
+  OBRAS.forEach(o => {
+    const ant = antMap[o.BAPIN];
+    if (!ant) { result.push({id:o.BAPIN, nombre:o['BAPIN Desc.']||o['Obra Desc.'], tipo:'nuevo', diffs:[]}); return; }
+    const diffs = [];
+    FIN_COLS.forEach(c => {
+      const delta = (o[c]||0)-(ant[c]||0);
+      if (Math.abs(delta)>0.5) diffs.push({campo:FIN_LABELS[c], anterior:ant[c]||0, nuevo:o[c]||0, delta});
+    });
+    if (diffs.length) result.push({id:o.BAPIN, nombre:o['BAPIN Desc.']||o['Obra Desc.'], tipo:'modificado', diffs});
+  });
+  OBRAS_ANTERIOR.forEach(o => { if (!OBRAS.find(x=>x.BAPIN===o.BAPIN)) result.push({id:o.BAPIN, nombre:o['BAPIN Desc.']||o['Obra Desc.'], tipo:'eliminado', diffs:[]}); });
+  return result;
+}
+
+function calcCambiosProgramas() {
+  const antMap = {};
+  PROGRAMAS_ANTERIOR.forEach(p => antMap[p.Pg] = p);
+  const result = [];
+  PROGRAMAS.forEach(p => {
+    const ant = antMap[p.Pg];
+    if (!ant) { result.push({id:`Pg ${p.Pg}`, nombre:p['Programa Desc.'], tipo:'nuevo', diffs:[]}); return; }
+    const diffs = [];
+    FIN_COLS.forEach(c => {
+      const delta = (p[c]||0)-(ant[c]||0);
+      if (Math.abs(delta)>0.5) diffs.push({campo:FIN_LABELS[c], anterior:ant[c]||0, nuevo:p[c]||0, delta});
+    });
+    if (diffs.length) result.push({id:`Pg ${p.Pg}`, nombre:p['Programa Desc.'], tipo:'modificado', diffs});
+  });
+  PROGRAMAS_ANTERIOR.forEach(p => { if (!PROGRAMAS.find(x=>x.Pg===p.Pg)) result.push({id:`Pg ${p.Pg}`, nombre:p['Programa Desc.'], tipo:'eliminado', diffs:[]}); });
+  return result;
+}
+
+function setCambiosFiltro(tipo) {
+  cambiosFiltro = tipo;
+  document.getElementById('cf-obras').classList.toggle('active', tipo==='obras');
+  document.getElementById('cf-programas').classList.toggle('active', tipo==='programas');
+  renderCambios(document.getElementById('searchInput').value);
+}
+
+function renderCambios(filtro) {
+  const mc = document.getElementById('mainContent');
+  if (!cambiosLoaded) {
+    mc.innerHTML = `<div class="empty-state"><div class="icon">⏳</div><h3>Cargando historial...</h3></div>`;
+    loadCambios().then(() => renderCambios(filtro));
+    return;
+  }
+  const q = (filtro||'').toLowerCase();
+  const source = cambiosFiltro==='programas' ? CAMBIOS_PROGRAMAS : CAMBIOS;
+  const label  = cambiosFiltro==='programas' ? 'programa' : 'obra';
+  const idLabel= cambiosFiltro==='programas' ? '' : 'BAPIN ';
+  let filtered = q ? source.filter(c=>c.id.toLowerCase().includes(q)||c.nombre.toLowerCase().includes(q)) : source;
+  document.getElementById('resultCount').textContent = `${filtered.length} ${label}${filtered.length!==1?'s':''} con cambios`;
+  const filterBar = `<div class="cambios-filter">
+    <button class="toggle-btn ${cambiosFiltro==='obras'?'active':''}" id="cf-obras" onclick="setCambiosFiltro('obras')">🏗 Obras</button>
+    <button class="toggle-btn ${cambiosFiltro==='programas'?'active':''}" id="cf-programas" onclick="setCambiosFiltro('programas')">📋 Programas</button>
+  </div>`;
+  if (!filtered.length) {
+    mc.innerHTML = filterBar+`<div class="empty-state"><div class="icon">✅</div><h3>Sin cambios</h3><p>No se encontraron diferencias.</p></div>`;
+    return;
+  }
+  mc.innerHTML = filterBar + filtered.map(c=>`
+    <div class="obra-card" style="border-color:${c.tipo==='nuevo'?'var(--green)':c.tipo==='eliminado'?'var(--red)':'var(--border)'}">
+      <div class="obra-meta">
+        <span class="bapin-id">${idLabel}${c.id}</span>
+        <span class="obra-codes" style="color:${c.tipo==='nuevo'?'var(--green)':c.tipo==='eliminado'?'var(--red)':'var(--accent2)'}">
+          ${c.tipo==='nuevo'?'✦ NUEVO':c.tipo==='eliminado'?'✕ ELIMINADO':`${c.diffs.length} campo${c.diffs.length!==1?'s':''} modificado${c.diffs.length!==1?'s':''}`}
+        </span>
+      </div>
+      <div class="obra-name" style="margin:6px 0">${c.nombre}</div>
+      ${c.diffs.length>0?`
+      <table class="detalle-table" style="margin-top:10px">
+        <thead><tr><th>Campo</th><th style="text-align:right">Anterior</th><th style="text-align:right">Actual</th><th style="text-align:right">Diferencia</th></tr></thead>
+        <tbody>
+          ${c.diffs.map(d=>`<tr>
+            <td style="font-size:11px">${d.campo}</td>
+            <td class="num" style="font-size:11px;color:var(--muted)">${fmt(d.anterior)}</td>
+            <td class="num" style="font-size:11px">${fmt(d.nuevo)}</td>
+            <td class="num" style="font-size:11px;color:${d.delta>0?'var(--green)':'var(--red)'}">${d.delta>0?'+':''}${fmt(d.delta)}</td>
+          </tr>`).join('')}
+        </tbody>
+      </table>`:''}
+    </div>`).join('');
+}
+
+async function loadCambios() {
+  try {
+    const resp = await fetch(CSV_URL_ANTERIOR);
+    if (!resp.ok) throw new Error('HTTP '+resp.status);
+    const result = processData(parseCSV(await resp.text()));
+    OBRAS_ANTERIOR    = result.OBRAS;
+    PROGRAMAS_ANTERIOR= result.PROGRAMAS;
+    CAMBIOS           = calcCambios();
+    CAMBIOS_PROGRAMAS = calcCambiosProgramas();
+    cambiosLoaded = true;
+  } catch(e) {
+    console.warn('Error cargando datos anteriores:', e.message);
+    cambiosLoaded = true; CAMBIOS = []; CAMBIOS_PROGRAMAS = [];
+  }
+}
+
+// ── LOAD LIVE DATA ────────────────────────────────────────────────────────────
+async function loadData() {
+  try {
+    const resp = await fetch(CSV_URL);
+    if (!resp.ok) throw new Error('HTTP '+resp.status);
+    const result = processData(parseCSV(await resp.text()));
+    OBRAS     = result.OBRAS;
+    PROGRAMAS = result.PROGRAMAS;
+    // Refresh programado map
+    try {
+      const rP = await fetch(CSV_URL_PROGRAMADO);
+      if (rP.ok) {
+        const rows = parseCSV(await rP.text());
+        const nm = {};
+        rows.forEach(r => {
+          const b = r['Bapin'] ? String(parseInt(r['Bapin'])) : null;
+          const v = parseFloat(r['Programado'])||0;
+          if (b && b!=='NaN' && b!=='0') nm[b] = v;
+        });
+        if (Object.keys(nm).length>0) PROGRAMADO_MAP = nm;
+      }
+    } catch(e) {}
+    // Refresh devengado map
+    try {
+      const rD = await fetch(CSV_URL_DEVENGADO);
+      if (rD.ok) {
+        const rows = parseCSV(await rD.text());
+        const nd = {};
+        rows.forEach(r => {
+          const id = r['ID Obra'] ? String(r['ID Obra']).trim() : null;
+          if (!id || id==='NO' || id==='nan') return;
+          const fd = r['Fecha Devengado']||'';
+          const yr = fd.includes('/')? fd.split('/')[2] : fd.split('-')[0];
+          if (yr!=='2026') return;
+          if (!nd[id]) nd[id]=[];
+          nd[id].push({ estado:r['Estado']||'', expediente:r['Expediente']||'', certificado:r['Certificado']||'', monto:parseNum(r['Monto']||'0'), fechaDevengado:fd, fechaPagado:r['Fecha Pagado']||'' });
+        });
+        const hasMontos = Object.values(nd).some(arr=>arr.some(e=>e.monto>0));
+        if (Object.keys(nd).length>0 && hasMontos) DEVENGADO_MAP = nd;
+      }
+    } catch(e) {}
+    document.getElementById('updateTime').textContent = 'Actualizado: '+new Date().toLocaleString('es-AR');
+  } catch(e) {
+    console.warn('Google Sheets load failed, using embedded data:', e.message);
+    document.getElementById('updateTime').textContent = 'Datos embebidos (sin conexión)';
+  }
+  renderAll();
+}
+
+// ── NAVIGATION ────────────────────────────────────────────────────────────────
+function renderAll() {
+  clearSearch();
+  if (currentTab==='obras') doSearch('');
+  else if (currentTab==='programas') renderAllProgramas();
+  else renderCambios('');
+}
+
+function renderAllProgramas() {
+  document.getElementById('resultCount').textContent = `${PROGRAMAS.length} programas`;
+  document.getElementById('mainContent').innerHTML = PROGRAMAS.map((p,i)=>renderProgCard(p,i)).join('');
+}
+
+function switchTab(tab) {
+  currentTab = tab;
+  ['obras','programas','cambios'].forEach(t => document.getElementById('tab-'+t).classList.toggle('active', t===tab));
+  const input = document.getElementById('searchInput');
+  input.placeholder = tab==='obras' ? 'Buscar por BAPIN, nombre de obra, ubicación...' : tab==='programas' ? 'Buscar programa por nombre o número...' : 'Filtrar cambios por BAPIN o nombre...';
+  clearSearch();
+  if (tab==='programas') renderAllProgramas();
+  if (tab==='cambios') renderCambios('');
+}
+
+function clearSearch() {
+  document.getElementById('searchInput').value = '';
+  if (currentTab==='obras') doSearch('');
+}
+
+function doSearch(val) {
+  const q = val.toLowerCase().trim();
+  if (currentTab==='programas') {
+    const res = PROGRAMAS.filter(p=>[p.Pg,p['Programa Desc.']].join(' ').toLowerCase().includes(q));
+    document.getElementById('resultCount').textContent = `${res.length} programa${res.length!==1?'s':''} encontrado${res.length!==1?'s':''}`;
+    document.getElementById('mainContent').innerHTML = res.length ? res.map((p,i)=>renderProgCard(p,i)).join('') : `<div class="empty-state"><div class="icon">📭</div><h3>Sin resultados</h3></div>`;
+    return;
+  }
+  if (currentTab==='cambios') { renderCambios(val); return; }
+  if (!q) {
+    document.getElementById('resultCount').textContent = `${OBRAS.length} obras en total`;
+    document.getElementById('mainContent').innerHTML = `<div class="empty-state"><div class="icon">🔍</div><h3>Escribí para buscar</h3><p>Podés buscar por BAPIN, nombre, provincia o programa.</p></div>`;
+    return;
+  }
+  const res = OBRAS.filter(o=>[o.BAPIN,o['BAPIN Desc.'],o['Obra Desc.'],o['Ubicación Geográfica Desc.'],o['Programa Desc.']].join(' ').toLowerCase().includes(q));
+  document.getElementById('resultCount').textContent = `${res.length} obra${res.length!==1?'s':''} encontrada${res.length!==1?'s':''}`;
+  document.getElementById('mainContent').innerHTML = res.length ? res.map(o=>renderCard(o)).join('') : `<div class="empty-state"><div class="icon">📭</div><h3>Sin resultados</h3></div>`;
+}
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+loadData();
+</script>
+</body>
+</html>
